@@ -1,0 +1,78 @@
+Welcome to the *Virtual Secretary* wiki!
+
+## Context/Intro
+
+Emails are underrated.
+
+Chats, forums and social medias all tried to replace them with something cooler : Facebook, Google chat/hangout, Slack, Matrix, Telegram, Discord, Discourse, Github… Your digital communications are now scattered over many platforms that promised you to make emails outdated. From there, you have 2 options :
+
+1. install all the apps of all the platforms you use on your mobile/desktop device, then get flooded with notifications and have your batteries drained to refresh everything all the time, while still being unable to address the notifications content because typing on touch screens is a pain, and so is reading text on 5'' screens where the visual keyboard takes a 4th of the space.
+2. wire all the notifications to your emails to centralize everything at the same place, then enjoy the paradox of all these emails created by services meant to replace them and the overwhelming of having notifications you can discard hiding important stuff requiring action.
+
+So, trying to replace emails just failed.
+
+But there are also lots of hardly-replaceable uses for emails, like sending account credentials, password resets, unique password, security warnings, communicating with businesses, institutions, calendar events invites, etc. Not to mention, all those direct emails from individuals who still use them.
+
+## Why emails suck ?
+
+Emails suck for 3 reasons:
+
+1. Desktop email clients suck,
+2. 85 to 90% of emails are spam or unwanted bulk/newsletters emailing, but spam filters suck,
+3. Webmails suck.
+
+Note that none of these reasons actually concerns emails. What sucks is how poorly they are managed and integrated into our modern ecosystem of office tools.
+
+### Email filters 
+
+Every email client app has a way to define filters, which will allow you to write conditional actions that attribute tags, move emails to a folder, delete or reject them. But in 2022, clients are irrelevant since many devices now synchronize to a single email server concurrently. If you don't want to let the heuristics of which client gets the email first decide what filters will apply, you have to use webmail services, that will run 24/24h on some server.
+
+So you have to use some sort of bloated and mildly-unsecure webmail or groupware, operating on a server and running filters online. But the filtering based solely on email content is still archaic and mostly useless.
+
+In real life, you need to cross-check email content with your contact book, your agenda, your project/tasks, possibly with some customer database, etc. You may also want to use regular expressions for advanced text parsing or even language processing AIs to identify the nature of the email. None of this is currently possible, in email clients as in webmails/groupwares.
+
+### Spam filters
+
+All the emails clients I have tested over the years (Thunderbird, Horde/Nextcloud email, EGroupware) have no simple way to permanently whitelist some sender's IP/email to prevent their spam filter to output false-positives. None of them have a way to permanently blacklist them either to prevent false-negatives. None of them can be explicitly trained by users.
+
+SpamAssassin and such look for IP and URLs reputation, and other technical matters (SPF, DKIM) but they don't process the content (keywords) well and don't take user input (other than tweaking directly the config files, perhaps). So they let through technically-valid newsletters from mailing-lists you never subscribed to.
+
+Then you have no easy way to unsubscribe to all that junk.
+
+### Connecting to other services
+
+It took Thunderbird until 2018 to finally ship Lightning, the calendar extension (supporting CalDAV and Google Agenda), within its core app. As of 2022, it still doesn't provide a way to connect to CardDAV (contact books) servers and you still have to resort to shady extensions to support them. Its internal contact book doesn't support CardDAV features like assigning categories to contacts in order to send bulk emails, for example.
+
+Because emails are standardized, as well as CardDAV, CalDAV and WebDAV, and because this quatuor defines the base ground of all office work, it must connect and integrate flawlessly within each other. This is still not a reality in 2022 and is probably the reason why people endure emails.
+
+Thunderbird is of course not the only client available around, but KMail and Evolution are even worse. The only alternative is to resort to Horde, Zimbra, SoGO and such, which are all webmails to deploy on servers, but they are tedious to install, complicated to secure, and clearly overkill for individuals and small businesses.
+
+## Imagining a better present 
+
+We live crazy lives with too many inputs, and we get more emails than we can humanely process. In this mess, the only way to keep your sanity is to have your inputs served along with an instruction telling you what you should do with them :
+
+* Do they require an action from you :
+  * yes and urgently ?
+  * yes but whenever you get the time ?
+  * optionaly, if you feel like it ?
+  * no, information for your archives only ?
+  * yes: please never contact me again ?
+* Who is the correspondent :
+  * a friend or family ?
+  * a paying customer ?
+  * a prospect/future customer ?
+  * a colleage or supervisor ?
+  * a troll or a bully ?
+  * a bot or an automated mailing system ?
+
+In the past, people used to have secretaries to achieve this task and shield them from unwanted sollicitation, allowing them to focus and do their work efficiently while still allowing urgent matters to go through. They also sorted the mail by category and priority, tracked time, booked appointments and planned travels. The 21th century workers have to do all that by themselves, but as of 2022, the consensus is that multitasking doesn't work and only creates anxiety while destroying productivity.
+
+So we need software to sort the mail, remove the junk and give you hint about the urgency of the mail.
+
+## Backstory
+
+2022 was by far my worse year, regarding emails and quantity of work. I lost many important notifications from Github regarding [darktable](https://github.com/darktable-org/darktable/) and got flooded under shit. 
+
+Between January 1st 2022 and October 1st 2022, I got 2164 notification emails linked to the darktable project, over 1200 newsletter emails (non-spam), 3190 spam emails and only 750 relevant emails trapped in-between. That's an average of more than 37.5 emails per day, of which 2.7 in average required my time and attention.
+
+Problem is, the kind of work I do requires concentration and peace to manipulate abstract concepts and solve problems. So I don't open my mailboxes everyday. Good luck then finding those 2.7 relevant emails in the middle of the junk. That was a nightmare.
