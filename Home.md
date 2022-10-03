@@ -43,7 +43,7 @@ Then you have no easy way to unsubscribe to all that junk.
 
 It took Thunderbird until 2018 to finally ship Lightning, the calendar extension (supporting CalDAV and Google Agenda), within its core app. As of 2022, it still doesn't provide a way to connect to CardDAV (contact books) servers and you still have to resort to shady extensions to support them. Its internal contact book doesn't support CardDAV features like assigning categories to contacts in order to send bulk emails, for example.
 
-Because emails are standardized, as well as CardDAV, CalDAV and WebDAV, and because this quatuor defines the base ground of all office work, it must connect and integrate flawlessly within each other. This is still not a reality in 2022 and is probably the reason why people endure emails.
+Because emails are standardized, as well as CardDAV, CalDAV and WebDAV, and because email/contacts/agenda/file-sharing defines the base ground of all office work, it must connect and integrate flawlessly within each other. This is still not a reality in 2022 and is probably the reason why people endure emails.
 
 Thunderbird is of course not the only client available around, but KMail and Evolution are even worse. The only alternative is to resort to Horde, Zimbra, SoGO and such, which are all webmails to deploy on servers, but they are tedious to install, complicated to secure, and clearly overkill for individuals and small businesses.
 
