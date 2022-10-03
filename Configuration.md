@@ -150,3 +150,14 @@ The `EMail` class references the `MailServer` instance containing the active IMA
 * Moving : `EMail.move(folder:str)` : move the email to the specified folder, like `INBOX`. If the folder does not exist, it will be automatically created. Note that folder names are case-sensitive. To see what folders are available in your mail account, look at the first lines of the `sync.log` in your email subfolder : they will be listed.
 * Deleting : `EMail.delete()` : entirely removes an email from your mailbox. This is without recuperation and will not use the trash bin. If you want to use the trash been, you need to move the email to trash, for example with `EMail.move("INBOX.trash")`.
 * Mark as spam : `EMail.spam(spam_folder="INBOX.spam")` : add the `Junk` flag to the email (like Thunderbird) and move the email to the spam folder. Check that it's the right folder for your mail server.
+
+## Testing and debugging filters
+
+When your filters and configuration files are written, you can start the main script with the path to the config file as an argument :
+```bash
+python main.py /path/to/config
+```
+
+In each subfolder, a `sync.log` plain-text file will keep track of every successful action made on emails. The output of the terminal, when you run the main script, will output all errors and exceptions met during the execution of the program, as well as a log of filters run and runtimes.
+
+The history database of all filters is stored as an hidden file along with their filter. Say you run a filter which name is `00-imap-spam.py`, its database is stored in the same subfolder and named `.00-imap-spam.py.log`. In case of a problem, you can safely remove this file but this will then re-run the filter for all emails so beware of the consequences if your filters are run more than once (or any specified number of times). Those logs are not plain-text but Python dictionaries saved as pickle format (binary dump of the memory). This makes them impossible to read outside Python but very efficient to read/write and reasonably small.
