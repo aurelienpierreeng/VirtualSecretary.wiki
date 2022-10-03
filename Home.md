@@ -75,4 +75,8 @@ So we need software to sort the mail, remove the junk and give you hint about th
 
 Between January 1st 2022 and October 1st 2022, I got 2164 notification emails linked to the darktable project, over 1200 newsletter emails (non-spam), 3190 spam emails and only 750 relevant emails trapped in-between. That's an average of more than 37.5 emails per day, of which 2.7 in average required my time and attention.
 
-Problem is, the kind of work I do requires concentration and peace to manipulate abstract concepts and solve problems. So I don't open my mailboxes everyday. Good luck then finding those 2.7 relevant emails in the middle of the junk. That was a nightmare.
+Problem is, the kind of work I do requires concentration and peace to manipulate abstract concepts and solve problems. So I don't open my mailboxes everyday. Good luck then finding those 2.7 relevant emails in the middle of the junk. That was a nightmare. Never again.
+
+I have used Thunderbird extensively since 2007. That was long before I actually needed a mailbox. As my daily flow of emails increased, I started setting filters and such. I lost my whole Thunderbird config twice, including filters and RSS feeds, due to updates triggering file corruptions. The second time, I didn't bother redoing it from scratch… Why invest in something unreliable ?
+
+Thunderbird has lots of features and yet manages to lack the ones I really need. I use the search engine, the "write" and "forward" buttons, and that's about it. No GPG thing since nobody uses that. Though my calendar is connected to Thunderbird/Lightning, my appointments are booked mostly by software or email invites, and I find myself checking my day planner only on my phone. So Thunderbird is a big piece of bloat that still fails to provide good filtering features and agenda/contacts bindings.
