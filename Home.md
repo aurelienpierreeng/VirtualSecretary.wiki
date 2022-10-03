@@ -6,7 +6,7 @@ Emails are underrated.
 
 Chats, forums and social medias all tried to replace them with something cooler : Facebook, Google chat/hangout, Slack, Matrix, Telegram, Discord, Discourse, Github… Your digital communications are now scattered over many platforms that promised you to make emails outdated. From there, you have 2 options :
 
-1. install all the apps of all the platforms you use on your mobile/desktop device, then get flooded with notifications and have your batteries drained to refresh everything all the time, while still being unable to address the notifications content because typing on touch screens is a pain, and so is reading text on 5'' screens where the visual keyboard takes a 4th of the space.
+1. install all the apps of all the platforms you use on your mobile/desktop device, then get flooded with notifications at the worst possible time and have your batteries drained to refresh everything all the time, while still being unable to address the notifications content because typing on touch screens is a pain, and so is reading text on 5'' screens where the visual keyboard takes a 4th of the space.
 2. wire all the notifications to your emails to centralize everything at the same place, then enjoy the paradox of all these emails created by services meant to replace them and the overwhelming of having notifications you can discard hiding important stuff requiring action.
 
 So, trying to replace emails just failed.
