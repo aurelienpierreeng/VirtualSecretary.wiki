@@ -1,0 +1,26 @@
+The `examples` folder contains fully-functional filters that can run as soon as you edit the `settings.ini` file with your credentials. I will present them here.
+
+## Anti-spam filter
+
+The elephant in the room, consists of 2 filters stored in `/common/` :
+
+* `00-imap-spam.py`,
+* `99-imap-ban-ip.py`.
+
+You may need to update the IMAP spam folder in them, depending on your server, since it's set to `INBOX.spam` by default but your server can call it `INBOX.Spam` (it's case-sensitive) or `INBOX.Junk`. 
+
+It actually starts with `99-imap-ban-ip.py`. It assumes both your spam and inbox folders have been manually cleaned, so they actually represent what you consider (un)desirable mail. This filter does not apply any action, instead it simply records the emails and IP address of spam mail and puts them in a blacklist file, then it does the same in your inbox and puts them in a whitelist file. Emails and IP addresses that can be found in both spam and inbox are removed from both lists. If you manually move emails between spam and inbox folders, the lists are updated at the next run.
+
+The `00-imap-spam.py` filter then reuses those lists to immediately accept whitelisted senders and immediately mark as spam the blacklisted senders. For unknown senders (that are in neither lists), we then proceed to looking for SpamAssassin headers and check if it is a bulk email sent without a `List-Unsubscribe` header (which is illegal in Europe and a reliable clue).
+
+The `00-imap-spam.py` can be extended by posting the sending IPs (`email.ip`) and URLs found in the body (`email.url`) to a reputation server, using GET or POST requests through HTTP with the Python modules `pyCurl` or `requests`.
+
+## Detecting calendar event invites
+
+The `examples/me@server.com/06-imap-rsvp.py` shows how to add an `RSVP` labels to emails containing invitations to calendar events. Those are generally attachments having `.ics` format. The filter flattens the list of attachments and checks if a filename ending in `.ics` is there. Though the use of regular expressions is slightly overkill in this context, it is a good example of how they can be used in filters.
+
+## Mass-unsubscribe from mailing list
+
+The `examples/me@server.com/05-mass-unsubscribe.py` tries to unsubscribe in bulk from all the newsletters in the spam box. This is done by following the link that *should* be in the `"List-Unsubscribe"` header. Problem is, many spams don't provide one, and even for those which do, a lot of mailing lists use "double opt-out" mechanisms where you need to load the page AND click a button (which is ironic since they usually got your emails from leaks and didn't ask you to double opt-in). This will work for mailing-lists using "One-Click Unsubscribe".
+
+This can be extended by sending an email to the address in `"List-Unsubscribe"` once SMTP support is added.
