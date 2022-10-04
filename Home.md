@@ -69,6 +69,15 @@ In the past, people used to have secretaries to achieve this task and shield the
 
 So we need software to sort the mail, remove the junk and give you hint about the urgency of the mail.
 
+## Why is Virtual Secretary better ?
+
+1. **It connects directly to your servers.** Those are designed for concurrent access with mechanisms to prevent data corruption.
+2. **It can run on server or on desktop.** It's just a script to call, you can make it a cron job.
+3. **It is independent from any client.** Clients come and go, get abandoned or disputable "upgrades". 
+4. **Your configuration is a folder with meaningful text files in it.** We already have a GUI for that : your file browser.
+5. **You can do a lot with few lines of code**. Connections, decoding and parsing are done backstage, just write content filters.
+6. **It's still Python inside**. Train AIs, call Rest APIs, parse HTML, match regex, plot graphs, do stats, etc. with just a few imports and the 2nd most used language in the world.
+
 ## Backstory
 
 2022 was by far my worse year, regarding emails and quantity of work. I lost many important notifications from Github regarding [darktable](https://github.com/darktable-org/darktable/) and got flooded under shit. 
