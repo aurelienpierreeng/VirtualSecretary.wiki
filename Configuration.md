@@ -135,6 +135,11 @@ The `/src/mailserver.py` script decodes and parses emails content, and provides 
   * `EMail.is_draft() -> bool` : check if the email has the standard tag `\Draft` which means the email has been written but not sent yet,
   * `EMail.is_answered() -> bool` : check if the email has the standard tag `\Answered` which means you sent a reply to it,
   * `EMail.is_important() -> bool` : check if the email has the standard tag `\Flagged` which means it has been labelled as important.
+* Default IMAP folders : 
+  * `EMail.mailserver.junk` : IMAP path of the default spam/junk folder,
+  * `EMail.mailserver.trash` : IMAP path of the default trash bin folder,
+  * `EMail.mailserver.archive` : IMAP path of the default archive folder,
+  * `EMail.mailserver.sent` : IMAP path of the default sent emails folder.
 
 ### Email actions
 
