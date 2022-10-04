@@ -21,6 +21,14 @@ The `examples/me@server.com/06-imap-rsvp.py` shows how to add an `RSVP` labels t
 
 ## Mass-unsubscribe from all spam mailing lists
 
-The `examples/me@server.com/05-mass-unsubscribe.py` tries to unsubscribe in bulk from all the newsletters in the spam box. This is done by following the link that *should* be in the `"List-Unsubscribe"` header. Problem is, many spams don't provide one, and even for those which do, a lot of mailing lists use "double opt-out" mechanisms where you need to load the page AND click a button (which is ironic since they usually got your emails from leaks and didn't ask you to double opt-in). This will work for mailing-lists using "One-Click Unsubscribe".
+The `examples/me@server.com/05-imap-mass-unsubscribe.py` tries to unsubscribe in bulk from all the newsletters in the spam box. This is done by following the link that *should* be in the `"List-Unsubscribe"` header. Problem is, many spams don't provide one, and even for those which do, a lot of mailing lists use "double opt-out" mechanisms where you need to load the page AND click a button (which is ironic since they usually got your emails from leaks and didn't ask you to double opt-in). This will work for mailing-lists using "One-Click Unsubscribe".
 
 This can be extended by sending an email to the address in `"List-Unsubscribe"` once SMTP support is added.
+
+## Move newsletters away
+
+Newsletters (known as `bulk` emails) are typically content that doesn't require your immediate attention and doesn't need to stay in your main inbox. The `examples/me@server.com/01-imap-newsletters.py` filter uses the `"Precedence"` header to detect such emails and moves them to a dedicated `Newsletters` folder. This needs to run after the anti-spam detection. 
+
+## Move invoices away
+
+Again, invoices sent by email are for your archives and future reference, but they don't require your immediate attention (unless someone else ordered). The `examples/me@server.com/02-imap-invoices.py` looks for the keyword "invoice" into the email subject and body. This is a good example of simple keyword-based content filters
