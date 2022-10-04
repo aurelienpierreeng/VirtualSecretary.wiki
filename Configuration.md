@@ -4,7 +4,9 @@ An example configuration is provided in the repository in the `examples` folder,
 
 *Note : only the IMAP emails connectors are implemented for now*.
 
-## Configuration file structure
+## Configuration structure
+
+### Folders tree
 
 Let's say your configuration base folder is called `config` for simplicity. It should contain at least a subfolder `common`, for global filters, and an email subfolder that you can call whatever you want. You may add as many subfolders as you want and name them as you want, only the `common` on is mandatory and subfolders will be processed in alphabetical order.
 
@@ -18,7 +20,23 @@ server = mail.server.com
 entries = 20
 ```
 
-The subfolders contain the filters, which are Python files named with 2 digits declaring their execution priority (`00` runs first, `99` runs last), then get the name of the trigger protocol (`imap`, `carddav`, `caldav`), then finally the mnemonic name of the filter and the extension `.py`. The trigger protocol is the one that provides the content for filtering and actions. For example, if `imap` is set as the trigger, each filter will be run for each email and actions will be dispatched from there. 
+### Filter naming convention
+
+The subfolders contain the filters, which are Python files with `.py` extension. The names of the filter files contain processing instructions given to the main program, therefore they need to follow a specified format.
+
+There are 2 kinds of filters:
+
+1. Typical filters, performing read-write operations in real-time, which filenames are prefixed with 2 digits declaring their execution priority (`00` runs first, `99` runs last),
+2. Learning filters, performing read-only operation that can be deferred at convenient times, which filenames are prefixed with `LEARN`. They don't get priorities.
+
+The typical filters are run by calling `$ python src/main.py config process` and the learning filters are run `$ python src/main.py config learn`. This gives you the opportunity to run heavy data parsing operation at times where your mailbox is not busy, without destroying real-time responsivity. Learning filters have no explicit priorities, they will be processed by alphabetical order. Note that nothing prevents you from using learning filters as processing filters, and the other way around, they ultimately run the same — it's up to you to follow the scripting hygiene you find suitable and to apply some discipline. *I suggest respecting the intended use*.
+
+After the prefix comes, separated by a dash `-`, comes the name of the trigger protocol (`imap`, `carddav`, `caldav`). The trigger is the kind of data that will start the filtering process, for example the `imap` protocol will loop the filters over emails, `carddav` will loop the filters over vCard contacts, etc.
+
+Finally, the mnemonic name of the filter, separated again by a dash `-` from the previous. This is some meaningful name that will help you sort your filters for admin purposes. They accept letters (upper and lower case), digits, dashes and underscores.
+
+
+### Summary 
 
 That should leave you with something like : 
 
@@ -26,6 +44,7 @@ That should leave you with something like :
   * `/common/`:
     * `00-imap-spam.py`
     * `01-imap-urgent.py`
+    * `LEARN-imap-ban-ip.py`
   * `/me/`:
     * `settings.ini`
     * `03-imap-family.py`
@@ -160,38 +179,29 @@ The `EMail` class references the `MailServer` instance containing the active IMA
 
 When your filters and configuration files are written, you can start the main script with the path to the config file as an argument:
 ```bash
-python main.py /path/to/config
+$ python src/main.py /path/to/config process
 ```
 
 This results in something like:
 ```bash
-python src/main.py config/
+$ python src/main.py config/ process
 
 Executing filter 00-imap-spam.py :
-  - IMAP        took 1.750 s    to query        15 emails from INBOX
-  - Parsing     took 0.174 s    to parse        15 emails
-  - Filtering   took 0.043 s    to filter       15 emails
+  - IMAP        took 6.689 s    to query        50 emails from INBOX
+  - Parsing     took 0.536 s    to parse        50 emails
+  - Filtering   took 0.041 s    to filter       50 emails
 
 Executing filter 01-imap-newsletters.py :
-  - IMAP        took 1.860 s    to query        15 emails from INBOX
-  - Parsing     took 0.188 s    to parse        15 emails
-  - Filtering   took 0.042 s    to filter       15 emails
+  - IMAP        took 5.826 s    to query        50 emails from INBOX
+  - Parsing     took 0.522 s    to parse        50 emails
+  - Filtering   took 0.042 s    to filter       50 emails
 
 Executing filter 06-imap-calendar-rsvp.py :
-  - IMAP        took 1.771 s    to query        15 emails from INBOX
-  - Parsing     took 0.200 s    to parse        15 emails
-  - Filtering   took 0.041 s    to filter       15 emails
+  - IMAP        took 5.972 s    to query        50 emails from INBOX
+  - Parsing     took 0.619 s    to parse        50 emails
+  - Filtering   took 0.044 s    to filter       50 emails
 
-Executing filter 99-imap-ban-ip.py :
-  - IMAP        took 1.056 s    to query        15 emails from INBOX.spam
-  - Parsing     took 0.158 s    to parse        15 emails
-  - Filtering   took 0.042 s    to filter       15 emails
-  - IMAP        took 1.729 s    to query        15 emails from INBOX
-  - Parsing     took 0.191 s    to parse        15 emails
-  - Filtering   took 0.052 s    to filter       15 emails
-  - IMAP        took 1.051 s    to query        15 emails from INBOX.spam
-  - Parsing     took 0.138 s    to parse        15 emails
-  - Filtering   took 0.044 s    to filter       15 emails
+Global execution took 27.59 s. Mind this if you use cron jobs.
 ```
 
 In each subfolder, a `sync.log` plain-text file will keep track of every successful action made on emails. The output of the terminal, when you run the main script, will output all errors and exceptions met during the execution of the program, as well as a log of filters run and runtimes.
