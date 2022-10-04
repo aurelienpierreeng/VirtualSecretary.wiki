@@ -7,8 +7,6 @@ The elephant in the room, consists of 2 filters stored in `/common/` :
 * `00-imap-spam.py`,
 * `99-imap-ban-ip.py`.
 
-You may need to update the IMAP spam folder in them, depending on your server, since it's set to `INBOX.spam` by default but your server can call it `INBOX.Spam` (it's case-sensitive) or `INBOX.Junk`. 
-
 It actually starts with `99-imap-ban-ip.py`. It assumes both your spam and inbox folders have been manually cleaned, so they actually represent what you consider (un)desirable mail. This filter does not apply any action, instead it simply records the emails and IP address of spam mail and puts them in a blacklist file, then it does the same in your inbox and puts them in a whitelist file. Emails and IP addresses that can be found in both spam and inbox are removed from both lists. If you manually move emails between spam and inbox folders, the lists are updated at the next run.
 
 The `00-imap-spam.py` filter then reuses those lists to immediately accept whitelisted senders and immediately mark as spam the blacklisted senders. For unknown senders (that are in neither lists), we then proceed to looking for SpamAssassin headers and check if it is a bulk email sent without a `List-Unsubscribe` header (which is illegal in Europe and a reliable clue).
