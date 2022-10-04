@@ -158,9 +158,40 @@ The `EMail` class references the `MailServer` instance containing the active IMA
 
 ## Testing and debugging filters
 
-When your filters and configuration files are written, you can start the main script with the path to the config file as an argument :
+When your filters and configuration files are written, you can start the main script with the path to the config file as an argument:
 ```bash
 python main.py /path/to/config
+```
+
+This results in something like:
+```bash
+python src/main.py config/
+
+Executing filter 00-imap-spam.py :
+  - IMAP        took 1.750 s    to query        15 emails from INBOX
+  - Parsing     took 0.174 s    to parse        15 emails
+  - Filtering   took 0.043 s    to filter       15 emails
+
+Executing filter 01-imap-newsletters.py :
+  - IMAP        took 1.860 s    to query        15 emails from INBOX
+  - Parsing     took 0.188 s    to parse        15 emails
+  - Filtering   took 0.042 s    to filter       15 emails
+
+Executing filter 06-imap-calendar-rsvp.py :
+  - IMAP        took 1.771 s    to query        15 emails from INBOX
+  - Parsing     took 0.200 s    to parse        15 emails
+  - Filtering   took 0.041 s    to filter       15 emails
+
+Executing filter 99-imap-ban-ip.py :
+  - IMAP        took 1.056 s    to query        15 emails from INBOX.spam
+  - Parsing     took 0.158 s    to parse        15 emails
+  - Filtering   took 0.042 s    to filter       15 emails
+  - IMAP        took 1.729 s    to query        15 emails from INBOX
+  - Parsing     took 0.191 s    to parse        15 emails
+  - Filtering   took 0.052 s    to filter       15 emails
+  - IMAP        took 1.051 s    to query        15 emails from INBOX.spam
+  - Parsing     took 0.138 s    to parse        15 emails
+  - Filtering   took 0.044 s    to filter       15 emails
 ```
 
 In each subfolder, a `sync.log` plain-text file will keep track of every successful action made on emails. The output of the terminal, when you run the main script, will output all errors and exceptions met during the execution of the program, as well as a log of filters run and runtimes.
