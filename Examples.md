@@ -15,11 +15,11 @@ The `00-imap-spam.py` filter then reuses those lists to immediately accept white
 
 The `00-imap-spam.py` can be extended by posting the sending IPs (`email.ip`) and URLs found in the body (`email.url`) to a reputation server, using GET or POST requests through HTTP with the Python modules `pyCurl` or `requests`.
 
-## Detecting calendar event invites
+## Detect calendar event invites
 
 The `examples/me@server.com/06-imap-rsvp.py` shows how to add an `RSVP` labels to emails containing invitations to calendar events. Those are generally attachments having `.ics` format. The filter flattens the list of attachments and checks if a filename ending in `.ics` is there. Though the use of regular expressions is slightly overkill in this context, it is a good example of how they can be used in filters.
 
-## Mass-unsubscribe from mailing list
+## Mass-unsubscribe from all spam mailing lists
 
 The `examples/me@server.com/05-mass-unsubscribe.py` tries to unsubscribe in bulk from all the newsletters in the spam box. This is done by following the link that *should* be in the `"List-Unsubscribe"` header. Problem is, many spams don't provide one, and even for those which do, a lot of mailing lists use "double opt-out" mechanisms where you need to load the page AND click a button (which is ironic since they usually got your emails from leaks and didn't ask you to double opt-in). This will work for mailing-lists using "One-Click Unsubscribe".
 
