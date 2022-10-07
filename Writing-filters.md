@@ -13,7 +13,7 @@ def filter(email) -> bool:
 def action(email):
   email.move("INBOX.Invoices")
 
-imap.get_mailbox_emails("INBOX")
+imap.get_objects("INBOX")
 imap.run_filters(filter, action)
 
 ```
@@ -36,7 +36,7 @@ def action(email):
 are the filtering template functions. As input argument, they take an `email` instance of the `EMail` instance as defined in `/src/protocols/imap_object.py`. The `filter` function performs the test over the email content and outputs a boolean, `True` if the conditions are met, `False` otherwise. If `True`, the `action` function is executed on the email, otherwise nothing happens. Here, the filter checks if the body or the subject of the email contain the word "invoice" and the action taken if that is verified is to move the email to the `Invoices` IMAP folder.
 
 ```python
-imap.get_mailbox_emails("INBOX")
+imap.get_objects("INBOX")
 imap.run_filters(filter, action)
 ```
 finally opens a mailbox, here set to "INBOX", and then passes on the `filter` and `action` methods to the mail loop. These will then be run sequentially on the `n` latests emails in "INBOX". By default, the number of emails loaded from the mailbox is set to whatever is set as `entries =` in `settings.ini` under the `imap` section. It is possible to override the global setting by calling `imap.get_mailbox_emails("INBOX", n_messages=20)`. 
@@ -45,10 +45,10 @@ The line `imap.filters(filter, action)` can be called as-is and will apply the f
 
 It is possible to call the filters on more than one mailbox in the same filter file, like : 
 ```python
-imap.get_mailbox_emails("INBOX")
+imap.get_objects("INBOX")
 imap.filters(filter, action, filtername)
 
-imap.get_mailbox_emails("INBOX.spam")
+imap.get_objects("INBOX.spam")
 imap.filters(filter, action, filtername)
 ```
 
