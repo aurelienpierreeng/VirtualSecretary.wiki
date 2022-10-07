@@ -60,53 +60,52 @@ That should leave you with something like :
 
 A basic email filter can be found in `examples/me@server.com/02-imap-invoice.py`. Here is the structure : 
 ```python
-GLOBAL_VARS = globals()
-mailserver = GLOBAL_VARS["mailserver"]
-filtername = GLOBAL_VARS["filtername"]
+protocols = globals()
+imap = protocols["imap"]
 
 def filter(email) -> bool:
-  return "invoice" in [email.body["text/plain"].lower(), email.header["Subject"].lower()]
+  return "invoice" in email.body["text/plain"].lower() or email.header["Subject"].lower()
 
 def action(email):
   email.move("INBOX.Invoices")
 
-mailserver.get_mailbox_emails("INBOX")
-mailserver.filters(filter, action, filtername)
+imap.get_mailbox_emails("INBOX")
+imap.run_filters(filter, action)
+
 ```
 
 Let's analyse how it's written:
 
 ```python
-GLOBAL_VARS = globals()
-mailserver = GLOBAL_VARS["mailserver"]
-filtername = GLOBAL_VARS["filtername"]
+protocols = globals()
+imap = protocols["imap"]
 ```
-is mandatory to get the mail server from the main script `main.py`. The mail server contains a live SSL connection to the IMAP server which fetches the login credentials from the `settings.ini` files. You can copy-paste these as-is in all filters.
+is mandatory to get the mail server from the main script `main.py`. The mail server contains a live SSL connection to the IMAP server which fetches the login credentials from the `settings.ini` files. You can copy-paste these as-is in all filters. Every server protocol implemented will be available from the `protocols` dictionary.
 
 ```python
 def filter(email) -> bool:
-  return "invoice" in [email.body["text/plain"].lower(), email.header["Subject"].lower()]
+  return "invoice" in email.body["text/plain"].lower() or email.header["Subject"].lower()
 
 def action(email):
   email.move("INBOX.Invoices")
 ```
-are the filtering template function. As input argument, they take an `email` instance of the `EMail` instance as defined in `/src/mailserver.py`. The `filter` function performs the test over the email content and output a boolean, `True` if the conditions are met, `False` otherwise. If `True`, the `action` function is executed on the email, otherwise nothing happens. Here, the filter checks if the body or the subject of the email contain the word "invoice" and the action taken if that is verified is to move the email to the `Invoices` IMAP folder.
+are the filtering template functions. As input argument, they take an `email` instance of the `EMail` instance as defined in `/src/protocols/imap_object.py`. The `filter` function performs the test over the email content and outputs a boolean, `True` if the conditions are met, `False` otherwise. If `True`, the `action` function is executed on the email, otherwise nothing happens. Here, the filter checks if the body or the subject of the email contain the word "invoice" and the action taken if that is verified is to move the email to the `Invoices` IMAP folder.
 
 ```python
-mailserver.get_mailbox_emails("INBOX")
-mailserver.filters(filter, action, filtername)
+imap.get_mailbox_emails("INBOX")
+imap.run_filters(filter, action)
 ```
-finally opens a mailbox, here set to "INBOX", and then passes on the `filter` and `action` methods to the mail loop. These will then be run sequentially on the `n` latests emails in "INBOX". By default, the number of emails loaded from the mailbox is set to whatever is set as `entries =` in `settings.ini` under the `imap` section. It is possible to override the global setting by calling `mailserver.get_mailbox_emails("INBOX", n_messages=20)`. 
+finally opens a mailbox, here set to "INBOX", and then passes on the `filter` and `action` methods to the mail loop. These will then be run sequentially on the `n` latests emails in "INBOX". By default, the number of emails loaded from the mailbox is set to whatever is set as `entries =` in `settings.ini` under the `imap` section. It is possible to override the global setting by calling `imap.get_mailbox_emails("INBOX", n_messages=20)`. 
 
-The line `mailserver.filters(filter, action, filtername)` can be called as-is and will apply the filters only once by email, meaning if you execute the main script more than once, emails already processed will be ignored. This is done by keeping a database of already-processed emails in an hidden file, identifying emails by an unique MD5 hash and timestamp, and recording the number of runs for each filter. This is especially useful to manually take over auto spam filters : auto filters run just once, giving the user the opportunity to correct, but don't re-apply on top of user changes. To bypass this limit, you can call `mailserver.filters(filter, action, filtername, runs=-1)` or set `runs =` to the max number of runs you want.
+The line `imap.filters(filter, action)` can be called as-is and will apply the filters only once by email, meaning if you execute the main script more than once, emails already processed will be ignored. This is done by keeping a database of already-processed emails in an hidden file, identifying emails by an unique MD5 hash and timestamp, and recording the number of runs for each filter. This is especially useful to manually take over auto spam filters : auto filters run just once, giving the user the opportunity to correct, but don't re-apply on top of user changes. To bypass this limit, you can call `imap.filters(filter, action, runs=-1)` or set `runs =` to the max number of runs you want.
 
 It is possible to call the filters on more than one mailbox in the same filter file, like : 
 ```python
-mailserver.get_mailbox_emails("INBOX")
-mailserver.filters(filter, action, filtername)
+imap.get_mailbox_emails("INBOX")
+imap.filters(filter, action, filtername)
 
-mailserver.get_mailbox_emails("INBOX.spam")
-mailserver.filters(filter, action, filtername)
+imap.get_mailbox_emails("INBOX.spam")
+imap.filters(filter, action, filtername)
 ```
 
 ### Filtering fields
@@ -155,10 +154,10 @@ The `/src/mailserver.py` script decodes and parses emails content, and provides 
   * `EMail.is_answered() -> bool` : check if the email has the standard tag `\Answered` which means you sent a reply to it,
   * `EMail.is_important() -> bool` : check if the email has the standard tag `\Flagged` which means it has been labelled as important.
 * Default IMAP folders, auto-detected from the IMAP server : 
-  * `EMail.mailserver.junk` : IMAP path of the default spam/junk folder, typically like `INBOX.spam`,
-  * `EMail.mailserver.trash` : IMAP path of the default trash bin folder, typically like `INBOX.trash`,
-  * `EMail.mailserver.archive` : IMAP path of the default archive folder, typically like `INBOX.archive`,
-  * `EMail.mailserver.sent` : IMAP path of the default sent emails folder, typically like `INBOX.sent`.
+  * `EMail.server.junk` : IMAP path of the default spam/junk folder, typically like `INBOX.spam`,
+  * `EMail.server.trash` : IMAP path of the default trash bin folder, typically like `INBOX.trash`,
+  * `EMail.server.archive` : IMAP path of the default archive folder, typically like `INBOX.archive`,
+  * `EMail.server.sent` : IMAP path of the default sent emails folder, typically like `INBOX.sent`.
 
 ### Email actions
 
