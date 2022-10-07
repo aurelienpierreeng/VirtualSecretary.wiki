@@ -25,7 +25,7 @@ password = XXXXXXXX
 
 Then, you need to create `ftp_server.py` and `ftp_object` in `src/protocols`. `ftp_server.py` will need to contain at very least:
 ```python
-from protocols import imap_object
+from protocols import ftp_object
 import connectors
 
 class Server(connectors.Server[ftp_object.Content]):
