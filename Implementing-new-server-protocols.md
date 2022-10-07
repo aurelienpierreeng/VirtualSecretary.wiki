@@ -84,4 +84,8 @@ class Content(connectors.Content):
     # Unpack, parse, decode the raw_content
 ```
 
-The `Content` class is the one that is presented to the user when writing filters, so it should contain all the relevant data pre-parsed in members as well as proxy methods to trigger usual operations from the server on this particular object, like move, delete, tag. For a complete example, look at the `imap` protocol implementation.
+The `Content` class is the one that is presented to the user when writing filters, so it should contain all the relevant data pre-parsed in members as well as proxy methods to trigger usual operations from the server on this particular object, like move, delete, tag. Then, the `Server` class should wrap low-level libraries into nice, specialized, user actions.
+
+From there, you can directly start writing filters. Nothing more is needed. For nicer filter debugging, you may want to manage exceptions and print appropriate warnings and errors.
+
+For a complete example, look at the `imap` protocol implementation.
