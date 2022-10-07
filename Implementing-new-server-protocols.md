@@ -34,7 +34,7 @@ class Server(connectors.Server[ftp_object.Content]):
         # Fetch objects on server and populate the list
         i = 0
         for element in server_queue:
-            self.objects.append(ftp_object.Content(msg, i, self))
+            self.objects.append(ftp_object.Content(element, i, self))
             i += 1
 
     def run_filters(self, filter, action, runs=1):
@@ -85,6 +85,8 @@ class Content(connectors.Content):
 ```
 
 The `Content` class is the one that is presented to the user when writing filters, so it should contain all the relevant data pre-parsed in members as well as proxy methods to trigger usual operations from the server on this particular object, like move, delete, tag. Then, the `Server` class should wrap low-level libraries into nice, specialized, user actions.
+
+The `Content` objects are meant to represent the basic individual data unit from the protocol you use, for example, for IMAP, it is emails, for CardDAV, it is contacts, for CalDAV, it is events, for FTP, it is files, etc.
 
 From there, you can directly start writing filters. Nothing more is needed. For nicer filter debugging, you may want to manage exceptions and print appropriate warnings and errors.
 
