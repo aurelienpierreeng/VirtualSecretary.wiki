@@ -89,3 +89,5 @@ The `Content` class is the one that is presented to the user when writing filter
 From there, you can directly start writing filters. Nothing more is needed. For nicer filter debugging, you may want to manage exceptions and print appropriate warnings and errors.
 
 For a complete example, look at the `imap` protocol implementation.
+
+Note that protocols must have the same lowercase name everywhere to load modules, servers and settings properly.
