@@ -74,7 +74,9 @@ class Server(connectors.Server[ftp_object.Content]):
         # High-level method to logout from a server
 ```
 
-For more information, look into the `Server` class in `src/connectors.py`. Then, the `ftp_object.py` file will need to contain at very least:
+For more information, look into the `Server` class in `src/connectors.py`. Filters running on triggers which server has `Server.connection_inited` set to `False` are automatically discarded, so don't forget to set it but only after you got the server response to login commands. If you forgot the implement some mandatory methods, the program will throw an error before even starting a connection. You can also define read-only or write-only filters, for example the SMTP protocol (emails sending) is write-only and would have no `get_objects()` method and its `run_filters()` method would only contain `pass`.
+
+Then, the `ftp_object.py` file will need to contain at very least:
 ```python
 import connectors
 
