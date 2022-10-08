@@ -44,3 +44,5 @@ pip install -U 'spacy[cuda117,transformers,lookups]'
 python -m spacy download en_core_web_trf
 python -m spacy download fr_dep_news_trf
 ```
+
+See https://spacy.io/usage to install your language support.
