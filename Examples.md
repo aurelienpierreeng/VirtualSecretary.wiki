@@ -30,3 +30,17 @@ Newsletters (known as `bulk` emails) are typically content that doesn't require 
 ## Move invoices away
 
 Again, invoices sent by email are for your archives and future reference, but they don't require your immediate attention (unless someone else ordered). The `examples/me@server.com/02-imap-invoices.py` looks for the keyword "invoice" into the email subject and body. This is a good example of simple keyword-based content filters
+
+## Detect questions in emails
+
+Emails containing questions may be inquiries from clients and need to be answered at some point. 
+
+### Dependencies
+
+```bash
+pip install -U pip setuptools wheel 
+pip install -U scikit-learn nlkt
+pip install -U 'spacy[cuda117,transformers,lookups]'
+python -m spacy download en_core_web_trf
+python -m spacy download fr_dep_news_trf
+```
