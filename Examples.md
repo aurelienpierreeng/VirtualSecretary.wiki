@@ -33,7 +33,7 @@ Again, invoices sent by email are for your archives and future reference, but th
 
 ## Detect questions in emails
 
-Emails containing questions may be inquiries from clients and need to be answered at some point. 
+TODO. Emails containing questions may be inquiries from clients and need to be answered at some point. 
 
 ### Dependencies
 
@@ -46,3 +46,23 @@ python -m spacy download fr_dep_news_trf
 ```
 
 See https://spacy.io/usage to install your language support.
+
+## Sync Google Agenda with any CalDAV calendar
+
+TODO. Many services support Google Agenda API (REST) without supporting standard CalDAV servers. There are nasty ways of sharing read-only calendars between Google and CalDAV servers, using private .ics links, but these are read-only and not secure (everyone knowing the private link can access the agenda). Also, Google doesn't check your availability by looking into third-party calendars, so people or services that can only access Google Agenda may double-book you if you already have an appointment written on another calendar. To make things worse, Google Agenda doesn't provide a ready CalDAV API, this needs to be manually activated into the developers console, along with creating an OAuth token, and the CalDAV API is v2 only. Annoying and not even future-proof (Google may discontinue CalDAV support when they want).
+
+The most simple way to address this issue is by duplicating events and appointments between a reference CalDAV server and Google Agenda bidirectionally:
+
+* Connect to Google Agenda through their native Rest API (with authentification),
+* Connect to the CaldDAV server through CalDAV v3 protocol (with authentification),
+* On first reading:
+    * Google -> CalDAV : copy events integrally, including emails, locations, etc.
+        * leave a token in the duplicated event, stating that it was originally a Google event,
+        * save the timestamp of the last edit on Google Agenda in the CalDAV duplicate,
+    * CalDAV -> Google : copy obfuscated events, discarding any personal data, just to lock the time slot for availability status,
+        * leave a token in the duplicated event, stating that it was originally a CalDAV event,
+        * save the timestamp of the last edit on the CalDAV server in the Google Agenda duplicate,
+* On later readings: on both origins, for each event, if the event is a duplicate, check if the last edit timestamp stored in the duplicate matches the timestamp of the original. If timestamps don't match, overwrite the duplicate or delete it if the original is not found.
+
+
+See https://google-calendar-simple-api.readthedocs.io/en/latest/getting_started.html
