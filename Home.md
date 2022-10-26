@@ -1,17 +1,19 @@
 Welcome to the *Virtual Secretary* wiki!
 
-## Context/Intro
+## Context & Intro
 
 Emails are underrated.
 
 Chats, forums and social medias all tried to replace them with something cooler : Facebook, Google chat/hangout, Slack, Matrix, Telegram, Discord, Discourse, Github… Your digital communications are now scattered over many platforms that promised you to make emails outdated. From there, you have 2 options :
 
-1. install all the apps of all the platforms you use on your mobile/desktop device, then get flooded with notifications at the worst possible time and have your batteries drained to refresh everything all the time, while still being unable to address the notifications content because typing on touch screens is a pain, and so is reading text on 5'' screens where the visual keyboard takes a 4th of the space.
-2. wire all the notifications to your emails to centralize everything at the same place, then enjoy the paradox of all these emails created by services meant to replace them and the overwhelming of having notifications you can discard hiding important stuff requiring action.
+1. install all the desktop & mobile apps of all the platforms you use on your mobile/desktop device, then get flooded with notifications at the worst possible time and have your batteries drained to refresh everything all the time, while still being unable to address the notifications content because typing on touch screens is a pain, and so is reading text on 5'' screens where the visual keyboard takes a 4th of the space.
+2. centralize all notifications to your email box, then enjoy the paradox of all these emails created by services meant to replace them and the overwhelming of having notifications you can discard hiding important stuff requiring action.
 
 So, trying to replace emails just failed.
 
-But there are also lots of hardly-replaceable uses for emails, like sending account credentials, password resets, unique password, security warnings, communicating with businesses, institutions, calendar events invites, etc. Not to mention, all those direct emails from individuals who still use them.
+Anyway, there are lots of hardly-replaceable uses for emails, like sending account credentials, password resets, unique password, security warnings, communicating with businesses, institutions, calendar events invites, etc. Not to mention, all those direct emails from individuals who still use them.
+
+People are convinced emails are bad because they hinder their productivity, but it's just that they don't use them properly.
 
 ## Why emails suck ?
 
@@ -21,13 +23,21 @@ Emails suck for 3 reasons:
 2. 85 to 90% of emails are spam or unwanted bulk/newsletters emailing, but spam filters suck,
 3. Webmails suck.
 
-Note that none of these reasons actually concerns emails. What sucks is how poorly they are managed and integrated into our modern ecosystem of office tools.
+Note that none of these reasons actually concerns emails as a communication medium. What sucks is how poorly they are managed by office applications and integrated into our modern ecosystem of office tools.
 
-### Email filters 
+Basically, emails are the communication service of the digital office aka the glue between people, servers and services. What sucks in email clients is they are self-centered and don't really connect to the rest of your services, like your customers SQL database, your agenda, your contact book, etc.
 
-Every email client app has a way to define filters, which will allow you to write conditional actions that attribute tags, move emails to a folder, delete or reject them. But in 2022, clients are irrelevant since many devices now synchronize to a single email server concurrently. If you don't want to let the heuristics of which client gets the email first decide what filters will apply, you have to use webmail services, that will run 24/24h on some server.
+The key to good email use is to filter and sort emails depending on their importance and whether they require an action from you. To achieve that, you need more than looking *inside* emails, you need to connect with other servers and sources to cross-check the content of emails and apply filters and workflows.
 
-So you have to use some sort of bloated and mildly-unsecure webmail or groupware, operating on a server and running filters online. But the filtering based solely on email content is still archaic and mostly useless.
+### Email filters
+
+Every email client app has a way to define filters, which will allow you to write conditional actions that attribute tags, move emails to a folder, delete or reject them. It's basic but great.
+
+Problem is, filtering can't happen at the client-level anymore, because you typically have at least one desktop and one smartphone fetching your emails through IMAP at the same time, which means at least 2 clients. Whatever client gets the emails first will decide their fate, unless you duplicate all filters across all your clients. Nobody does that, especially since mobile email apps typically don't support filters.
+
+The only way to solve that is to have server-level filters, that run before clients get a chance to fetch emails. But there are lots of situations where you don't have control over your email server to do so.
+
+So you have to either resort to giving up your privacy to Gmail or to use some sort of bloated and mildly-unsecure webmail or groupware, operating on a server and running filters online. But the filtering based solely on email content is still archaic and incomplete.
 
 In real life, you need to cross-check email content with your contact book, your agenda, your project/tasks, possibly with some customer database, etc. You may also want to use regular expressions for advanced text parsing or even language processing AIs to identify the nature of the email. None of this is currently possible, in email clients as in webmails/groupwares.
 
@@ -41,13 +51,13 @@ Then you have no easy way to unsubscribe to all that junk.
 
 ### Connecting to other services
 
-It took Thunderbird until 2018 to finally ship Lightning, the calendar extension (supporting CalDAV and Google Agenda), within its core app. As of 2022, it still doesn't provide a way to connect to CardDAV (contact books) servers and you still have to resort to shady extensions to support them. Its internal contact book doesn't support CardDAV features like assigning categories to contacts in order to send bulk emails, for example.
+It took Thunderbird until 2018 to finally ship Lightning, the calendar extension (supporting CalDAV and Google Agenda), within its core app. ~~As of 2022, it still doesn't provide a way to connect to CardDAV (contact books) servers~~ CardDAV support was finally added in Thunderbird 102… released in June 2022, but you need to know where to look for it because nothing says "add an address book from a server". Its internal contact book still doesn't support CardDAV features like assigning categories/groups to contacts in order to send bulk emails, for example.
 
 Because emails are standardized, as well as CardDAV, CalDAV and WebDAV, and because email/contacts/agenda/file-sharing defines the base ground of all office work, it must connect and integrate flawlessly within each other. This is still not a reality in 2022 and is probably the reason why people endure emails.
 
 Thunderbird is of course not the only client available around, but KMail and Evolution are even worse. The only alternative is to resort to Horde, Zimbra, SoGO and such, which are all webmails to deploy on servers, but they are tedious to install, complicated to secure, and clearly overkill for individuals and small businesses.
 
-## Imagining a better present 
+## Imagining a better present
 
 We live crazy lives with too many inputs, and we get more emails than we can humanely process. In this mess, the only way to keep your sanity is to have your inputs served along with an instruction telling you what you should do with them :
 
@@ -56,12 +66,12 @@ We live crazy lives with too many inputs, and we get more emails than we can hum
   * yes but whenever you get the time ?
   * optionaly, if you feel like it ?
   * no, information for your archives only ?
-  * yes: please never contact me again ?
+  * yes: unsubscribe from that bloody mailing-list ?
 * Who is the correspondent :
   * a friend or family ?
   * a paying customer ?
   * a prospect/future customer ?
-  * a colleage or supervisor ?
+  * a colleague or supervisor ?
   * a troll or a bully ?
   * a bot or an automated mailing system ?
 
@@ -73,14 +83,14 @@ So we need software to sort the mail, remove the junk and give you hint about th
 
 1. **It connects directly to your servers.** Those are designed for concurrent access with mechanisms to prevent data corruption.
 2. **It can run on server or on desktop.** It's just a script to call, you can make it a cron job.
-3. **It is independent from any client.** Clients come and go, get abandoned or disputable "upgrades". 
+3. **It is independent from any client.** You can keep using the clients you want, the filters are run standalone in background and don't rely on a particular client.
 4. **Your configuration is a folder with meaningful text files in it.** We already have a GUI for that : your file browser.
 5. **You can do a lot with few lines of code**. Connections, decoding and parsing are done backstage, just write content filters.
 6. **It's still Python inside**. Train AIs, call Rest APIs, parse HTML, match regex, plot graphs, do stats, etc. with just a few imports and the 2nd most used language in the world.
 
 ## Backstory
 
-2022 was by far my worse year, regarding emails and quantity of work. I lost many important notifications from Github regarding [darktable](https://github.com/darktable-org/darktable/) and got flooded under shit. 
+2022 was by far my worse year, regarding emails and quantity of work. I lost many important notifications from Github regarding [darktable](https://github.com/darktable-org/darktable/) and got flooded under shit.
 
 Between January 1st 2022 and October 1st 2022, I got 2164 notification emails linked to the darktable project, over 1200 newsletter emails (non-spam), 3190 spam emails and only 750 relevant emails trapped in-between. That's an average of more than 37.5 emails per day, of which 2.7 in average required my time and attention.
 

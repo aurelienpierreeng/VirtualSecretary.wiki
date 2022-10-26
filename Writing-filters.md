@@ -2,20 +2,21 @@
 
 ### Structure
 
-A basic email filter can be found in `examples/me@server.com/02-imap-invoice.py`. Here is the structure :
+A basic email filter can be found in `examples/common/03-imap-invoices.py`. Here is the structure :
+
 ```python
 protocols = globals()
 imap = protocols["imap"]
 
 def filter(email) -> bool:
-  return "invoice" in email.get_body("plain").lower() or email["Subject"].lower()
+  query = ["confirmation", "invoice", "billing", "facture", "achat", "facture", "commande"]
+  return email.is_in(query, "Subject")
 
 def action(email):
-  email.move("INBOX.Invoices")
+  email.move("INBOX.Money.Invoices")
 
 imap.get_objects("INBOX")
-imap.run_filters(filter, action)
-
+imap.run_filters(filter, None)
 ```
 
 Let's analyse how it's written:
@@ -24,96 +25,125 @@ Let's analyse how it's written:
 protocols = globals()
 imap = protocols["imap"]
 ```
+
 is mandatory to get the mail server from the main script `main.py`. The mail server contains a live SSL connection to the IMAP server which fetches the login credentials from the `settings.ini` files. You can copy-paste these as-is in all filters. Every server protocol implemented will be available from the `protocols` dictionary.
 
 ```python
 def filter(email) -> bool:
-  return "invoice" in email.get_body("plain").lower() or email["Subject"].lower()
+  query = ["confirmation", "invoice", "billing", "facture", "achat", "facture", "commande"]
+  return email.is_in(query, "Subject")
 
 def action(email):
-  email.move("INBOX.Invoices")
+  email.move("INBOX.Money.Invoices")
 ```
-are the filtering template functions. As input argument, they take an `email` instance of the `EMail` instance as defined in `/src/protocols/imap_object.py`. The `filter` function performs the test over the email content and outputs a boolean, `True` if the conditions are met, `False` otherwise. If `True`, the `action` function is executed on the email, otherwise nothing happens. Here, the filter checks if the body or the subject of the email contain the word "invoice" and the action taken if that is verified is to move the email to the `Invoices` IMAP folder.
+
+are the filtering template functions. As input argument, they take an `email` instance of the `EMail` instance as defined in `/src/protocols/imap_object.py`. The `filter` function performs the test over the email content and outputs a boolean, `True` if the conditions are met, `False` otherwise. If `True`, the `action` function is executed on the email, otherwise nothing happens. Here, the filter checks if the subject of the email contains any word in the `query` list and the action taken is to move the email to the `Money/Invoices` IMAP folder.
 
 ```python
 imap.get_objects("INBOX")
 imap.run_filters(filter, action)
 ```
-finally opens a mailbox, here set to "INBOX", and then passes on the `filter` and `action` methods to the mail loop. These will then be run sequentially on the `n` latests emails in "INBOX". By default, the number of emails loaded from the mailbox is set to whatever is set as `entries =` in `settings.ini` under the `imap` section. It is possible to override the global setting by calling `imap.get_mailbox_emails("INBOX", n_messages=20)`.
 
-The line `imap.filters(filter, action)` can be called as-is and will apply the filters only once by email, meaning if you execute the main script more than once, emails already processed will be ignored. This is done by keeping a database of already-processed emails in an hidden file, identifying emails by an unique MD5 hash and timestamp, and recording the number of runs for each filter. This is especially useful to manually take over auto spam filters : auto filters run just once, giving the user the opportunity to correct, but don't re-apply on top of user changes. To bypass this limit, you can call `imap.filters(filter, action, runs=-1)` or set `runs =` to the max number of runs you want.
+finally opens a mailbox, here set to `INBOX` (the main inbox), and then passes on the `filter` and `action` methods to the mail loop. These will then be run sequentially on the `n` latests emails in `INBOX`. By default, the number of emails loaded from the mailbox is set to whatever is set as `entries =` in `settings.ini` under the `imap` section. It is possible to override the global setting by calling `imap.get_mailbox_emails("INBOX", n_messages=20)`.
 
-It is possible to call the filters on more than one mailbox in the same filter file, like :
+The line `imap.run_filters(filter, action)` can be called as-is and will apply the filters only once by email, meaning if you execute the main script more than once, emails already processed will be ignored. This is done by keeping a database of already-processed emails in an hidden file, identifying emails by an unique MD5 hash and timestamp, and recording the number of runs for each filter. This is especially useful to manually take over auto spam filters : auto filters run just once, giving the user the opportunity to correct, but don't re-apply on top of user changes. To bypass this limit, you can call `imap.run_filters(filter, action, runs=-1)` or set `runs =` to the max number of runs you want.
+
+It is possible to call the filters on more than one mailbox in the same filter file, like:
+
 ```python
 imap.get_objects("INBOX")
-imap.filters(filter, action, filtername)
+imap.run_filters(filter, action, filtername)
 
 imap.get_objects("INBOX.spam")
-imap.filters(filter, action, filtername)
+imap.run_filters(filter, action, filtername)
 ```
+
+or you can even loop over all the folders found on your IMAP server, excluding the spam folder:
+
+```python
+for folder in imap.folders:
+  if folder != imap.junk:
+    imap.get_objects(folder)
+    imap.run_filters(filter, action)
+```
+
 
 ### Filtering fields
 
 The `/src/mailserver.py` script decodes and parses emails content, and provides direct access to the different fields through the `EMail` class. Here are the available fields that you can query to write your filters:
 
-* `Emails` is a dictionary containing the fields found in the email :
-  * Mandatory fields :
-     * `EMails["From"]` : sender of the email, either an single email like `j.doe@server.com` or a name/email pair like `John Doe <j.doe@server.com>`. For convenience, the email addresses and names are parsed and provided as lists in the method `names, addresses = EMail.get_sender()` as `j.doe@server.com` no matter how it is declared in `EMails["From"]`,
-     * `EMails["Date"]` : date of sending of the email,
-     * `EMails["Subject"]` : subject of the email, may be set to empty string,
-     * `EMails["To"]` : recipient of the email, mandatory but mildly irrelevant here,
-     * `EMails["Message-ID"]` : an unique ID set by the SMTP server that sent the email. It should be defined but some spam emails don't have one.
-  * Optional fields :
-     * `EMails["Return-Path"]` : usually used by newsletters and auto mailing, it sets the email address to notify when an email bounces (can't be delivered). Mailing-lists software can then run scripts that fetch bounces from the email capturing them and remove the bouncing address from their lists.
-     * `EMails["Reply-To"]` : the preferred email address to be used if you intend on replying to this email (typically the same as the one which sent it, but not necessarily),
-     * `EMails["Delivery-date"], `EMails["Envelope-to"]`
-  * Mass-mailing (newsletters or spam) fields :
-     * `EMails["Precedence"]` : set to `bulk` if the email was sent through a mass-mailing system, good hint to detect newsletters,
-     * `EMails["List-Unsubscribe"]` : for bulk emails, this must to be set to either an unique link to follow to unsubscribe from the mailing list, or an email address to which send some email to opt-out the mailing list. Many spam emails don't define it, which is a good clue.
-     * `EMails["List-Unsubscribe-Post"]` : defines the method to unsubscribe from the mailing list. Should be set to `List-Unsubscribe=One-Click`, which means you only need to visit the URL set in `EMails["List-Unsubscribe"]` to get removed from the mailing list. Unfortunately, most spammers use a double opt-out technique where you need to visit the link AND click on a confirmation button, which means you can't script a mass-unsubscribe filter.
-     * `EMails["List-ID"]`, `EMails["Feedback-ID"]`,
-   * Non-standard fields :
-      * `EMails["X-Mailer"] : user agent sending the email,
-      * `EMails["X-Spam-Status"]`, `EMails["X-Spam-Score"]`, `EMails["X-Spam-Bar"]`, `EMails["X-Ham-Report"]`, `EMails["X-Spam-Flag"]` : SpamAssassins.
-* `EMail.body` is a dictionary containing the body of the email :
-  * `EMail.body["text/html"]` contains the HTML version of the email if any. If there is none, the plain text version is copied in there.
-  * `EMail.get_body("plain")` contains the plain text version of the email if any. If there is none, the HTML version is parsed to remove markup, images and styles then used as the plain text version.
-* `EMail.flags` is a flat string of characters containing all the IMAP flags, standard and user-defined, like `\Seen` if the message has been read or `Junk` if Thunderbird detected it as spam, or any custom flag you set.
-* `EMail.ip` is a list of all the IP of the servers through which your email transited before getting into your mailbox. It is parsed from the whole email content but IP are mostly recorded in the `Received`.
-* `EMail.url` is a list of tuples containing all URLs in the email body, both from the plain text and HTML versions. The tuples split URLs as `(domain, page)` like :
-   * `https://google.com/index.php` is broken into `('google.com', '/index.php')`
-   * `https://google.com/` is broken into `('google.com', '/')`
-   * `https://google.com/login.php?id=xxx` is broken into `('google.com', '/login.php')`
-* `EMail.uid` is the unique ID set by the IMAP server. There is a caveat though : it is relative to a particular mailbox and doesn't follow emails through mailboxes, meaning if you move an email in another folder, this UID will change. Since this is very annoying, the `Email` class provides another unique ID :
-* `EMail.hash` is a truly unique ID for each email which addresses the problems of the UID above, generated from the Unix timestamp of the sending date and the MD5 hash of the `Received`. Since the `Received` contains the network route followed by the email between sender and recipient (including domains, IPs and times), it is pretty much unique to each email. The Unix timestamp is added for legibility, so sorting hashes alphabetically will also sort chronologically. This hash is used in the filter databases to record the number of runs of each email and will (should ?) survive moving operations between folders and even mailboxes, but the IMAP server knows nothing about it.
-* `EMail.attachments` is a list of the file names of all the attachments. It does not contain the actual files, but allows to detect the files extension.
-* Regular expressions :
-  * `EMail.url_pattern` is the regex used to extract URLs from the body,
-  * `EMail.email_pattern` is the regex used to extract the email from the `From`.
-  * In your filters, to extract all emails from the body, you could then reuse them like `EMail.email_pattern.findall(EMail.email.body["text/html"])`.
-* Tests and checks : those are helper functions but essentially just check the content of `EMail.flags` (see below in the actions),
-  * `EMail.is_read() -> bool` : check if the email has the standard tag `\Seen` which means it has been read,
-  * `EMail.is_recent() -> bool` : check if the email has the standard tag `\Recent` which means no other email client got it yet,
-  * `EMail.is_draft() -> bool` : check if the email has the standard tag `\Draft` which means the email has been written but not sent yet,
-  * `EMail.is_answered() -> bool` : check if the email has the standard tag `\Answered` which means you sent a reply to it,
-  * `EMail.is_important() -> bool` : check if the email has the standard tag `\Flagged` which means it has been labelled as important.
-* Default IMAP folders, auto-detected from the IMAP server :
-  * `EMail.server.junk` : IMAP path of the default spam/junk folder, typically like `INBOX.spam`,
-  * `EMail.server.trash` : IMAP path of the default trash bin folder, typically like `INBOX.trash`,
-  * `EMail.server.archive` : IMAP path of the default archive folder, typically like `INBOX.archive`,
-  * `EMail.server.sent` : IMAP path of the default sent emails folder, typically like `INBOX.sent`.
+* `Email` is an object that stores the content of an email and provides parsing methods running on-demand or in background when reading an email from the IMAP server:
+  * `Email.msg` is a property that instanciate an `EmailMessage` object from the standard Python package [`email`](https://docs.python.org/3/library/email.message.html). Most of the methods in `Email` are helpers and proxies on top of this object. All the methods of `EmailMessage` can be accessed from there.
+  * `Email.headers` is the list of header fields found in the message. It is a proxy for `EmailMessage.keys()` from the standard Python package [`email`](https://docs.python.org/3/library/email.message.html). The header fields can then be accessed as a Python dictionnary:
+    * Basic fields:
+      * `EMail["From"]`: sender of the email, either an single email like `j.doe@server.com` or a name/email pair like `"John Doe" <j.doe@server.com>`. For convenience, the email addresses and names are parsed and provided as lists in the method `names, addresses = EMail.get_sender()` as `['j.doe@server.com']` no matter how it is declared in `EMails["From"]`,
+      * `EMail["Date"]`: date of sending of the email,
+      * `EMail["Subject"]`: subject of the email, may be set to empty string,
+      * `EMail["To"]`: recipient of the email, mandatory but mildly irrelevant here,
+      * `EMail["Message-ID"]`: an unique ID set by the SMTP server that sent the email. It should be defined but some spam emails don't have one.
+    * Special fields:
+      * `EMail["Return-Path"]`: usually used by newsletters and auto mailing, it sets the email address to notify when an email bounces (can't be delivered). Mailing-lists software can then run scripts that fetch bounces from the email capturing them and remove the bouncing address from their lists.
+      * `EMail["Reply-To"]`: the preferred email address to be used if you intend on replying to this email (typically the same as the one which sent it, but not necessarily),
+      * `Email["In-Reply-To"`: if the current email is a reply to another email, this header stores the `Message-ID` of that particular email.
+      * `Email["References"]`: if the current email is a reply to another email, this header stores the `Message-ID` of that particular email (aka duplicates the `In-Reply-To` field) but also all the `Message-ID` of the previous emails in the thread. This allows email clients to follow threads.
+      * `EMail["Delivery-date"]`: date and time of delivery on your IMAP server.
+    * Mass-mailing (newsletters or spam) fields :
+      * `EMail["Precedence"]`: set to `bulk` if the email was sent through a mass-mailing system, good hint to detect newsletters,
+      * `EMail["List-Unsubscribe"]` : for bulk emails, this must to be set to either an unique link to follow to unsubscribe from the mailing list, or an email address to which send some email to opt-out the mailing list. Many spam emails don't define it, which is a good clue.
+      * `EMail["List-Unsubscribe-Post"]` : defines the method to unsubscribe from the mailing list. Should be set to `List-Unsubscribe=One-Click`, which means you only need to visit the URL set in `EMail["List-Unsubscribe"]` to get removed from the mailing list. Unfortunately, most spammers use a double opt-out technique where you need to visit the link AND click on a confirmation button, which means you can't script a mass-unsubscribe filter.
+      * `EMail["List-ID"]`: the mailing-list of that current email.
+    * Custom fields: user agents are allowed to define their own custom fields, starting with `X`:
+      * `EMail["X-Mailer"]`: user agent sending the email,
+      * `EMail["X-Spam-Status"]`, `EMail["X-Spam-Score"]`, `EMail["X-Spam-Bar"]`, `EMail["X-Ham-Report"]`, `EMail["X-Spam-Flag"]`: SpamAssassin headers giving clues on whether the message is spam or not.
+  * `EMail.flags` is a flat string of characters containing all the IMAP flags, standard and user-defined, like `\Seen` if the message has been read or `Junk` if Thunderbird detected it as spam, or any custom flag you set. User-defined flags are treated as labels or tags by most email clients.
+  * `EMail.ips` is a list of all the IP of the servers through which your email transited before getting into your mailbox. It is parsed from the `Received` headers, which contains the whole server route taken by the email.
+  * `EMail.urls` is a list of tuples containing all URLs in the email body, both from the plain text and HTML versions. The tuples split URLs as `(domain, page)` like :
+    * `https://google.com/index.php` is broken into `('google.com', '/index.php')`
+    * `https://google.com/` is broken into `('google.com', '/')`
+    * `https://google.com/login.php?id=xxx` is broken into `('google.com', '/login.php')`
+  * `EMail.uid` is the unique ID set by the IMAP server. There is a caveat though : it is relative to a particular mailbox and doesn't follow emails through mailboxes, meaning if you move an email in another folder, this UID will change. Since this is very annoying, the `Email` class provides another unique ID :
+  * `EMail.hash` is a truly unique ID for each email which addresses the problems of the UID above. It is generated from the email headers content and will therefore follow an email through folder moves.
+  * `EMail.attachments` is a list of the file names of all the attachments. It does not contain the actual files, but allows to detect the files extension.
+  * Regular expressions:
+    * `EMail.url_pattern` is the regex used to extract URLs from the body,
+    * `EMail.email_pattern` is the regex used to extract the email from the `From`.
+    * In your filters, to extract all emails from the body, you could then reuse them like `EMail.email_pattern.findall(EMail.email.get_body())`.
+  * Tests and checks : those are helper functions performing usual tests over the properties of the email:
+    * `EMail.is_read() -> bool`: check if the email has been read, by looking for the standard tag `\Seen`,
+    * `Email.is_unread() -> bool`: same as above, but returns `True` if the email has **not** been read,
+    * `EMail.is_recent() -> bool`: check if the email has the standard tag `\Recent` which means no other email client got it yet,
+    * `EMail.is_draft() -> bool`: check if the email has the standard tag `\Draft` which means the email has been written but not sent yet,
+    * `EMail.is_answered() -> bool`: check if the email has the standard tag `\Answered` which means you sent a reply to it,
+    * `EMail.is_important() -> bool`: check if the email has the standard tag `\Flagged` which means it has been labelled as important.
+    * `EMail.has_tag(tag: str) -> bool`: check if `tag` is contained in the flags `EMail.flags`.
+    * `EMail.is_in(query_list, field: str, case_sensitive: bool=False, mode: str="any")`: search if the elements in query list can be found in `field`. Field can by any of keys of the email headers (see above), like `'From'` or the email body (using all HTML and plain text versions) using the key `'Body'`. The default `mode='any'` returns `True` if any of the elements in `query_list` is found in the field, otherwise `mode='all'` returns `True` if all elements in `query_list` are found in the field. If using the default `case_sensitive=False` mode, all elements in `query_list` should be in lower case. This method will perform the necessary checks on the validity of the field and will return `False` if the field is not present or empty in the current email.
+  * Default IMAP folders, auto-detected from the IMAP server :
+    * `EMail.server.junk`: IMAP path of the default spam/junk folder, typically like `INBOX.spam`,
+    * `EMail.server.trash`: IMAP path of the default trash bin folder, typically like `INBOX.trash`,
+    * `EMail.server.archive`: IMAP path of the default archive folder, typically like `INBOX.archive`,
+    * `EMail.server.sent`: IMAP path of the default sent emails folder, typically like `INBOX.sent`,
+    * `Email.server.drafts`: IMAP path of the default emails drafts folder,
+    * `Email.server.flagged`: IMAP path of the default folder where *some* servers put or duplicate (usually, it's a virtual folder) emails marked "important" (aka having the standard flag `\Flagged`).
+  * All IMAP folders detected on the server are stored as a list in `Email.server.folders`.
+  * `Email.get_body(preferencelist=('related', 'html', 'plain'))`: parse and output the body. The optional argument `preferencelist` defines what part of the body is output ; if not specified, all parts are used. If no `html` body is found, the `plain` body is used instead. If no `plain` body is found, one is automatically generated from the `html` body by removing all HTML markup.
+  * `Email.age()`: returns the age of the email as a time delta compared to current time (using the `Email["Date"]` header), as a [`datetime.timedelta` type](https://docs.python.org/3/library/datetime.html#timedelta-objects). This can be used to check if an email is older than a certain delta, with `Email.age() > datetime.timedelta(days=7)` returns `True` if the email is more than 7 days old. The `age` is accurate down to the second and supports time zones.
 
 ### Email actions
 
-The `EMail` class references the `MailServer` instance containing the active IMAP connection in `EMail.mailserver`. The `MailServer` class is inherited from the `imaplib.IMAP4_SSL` class that comes with the standard Python module `imaplib`. This can be used to call directly the underlying `imaplib` methods from the `Email` instance and therefore from your filters. But the `EMail` class provides proxy methods and implements various usual actions so you can reuse them efficiently in your filter code :
+The `EMail` class references the `MailServer` instance containing the active IMAP connection in `EMail.server`. The `MailServer` class is inherited from the `imaplib.IMAP4_SSL` class that comes with the standard Python module `imaplib`. This can be used to call directly the underlying `imaplib` methods from the `Email` instance and therefore from your filters. But the `EMail` class provides proxy methods and implements various usual actions so you can reuse them efficiently in your filter code :
 
 * `print(EMail)` will print a condensed version of the email, including subject, date, sender, flags, UID, etc. Useful for debugging.
-* Tagging :
+* **Tagging** :
   * `EMail.tag(keyword:str)` : allows to add any tag (also named keyword or flag or label) to your emails. Note that Thunderbird has a quirk here : any tag you add programmatically here will need to be added also in Thunderbird GUI in order to appear in Thunderbird. NextCloud Mail (and apparently Horde, which provides the base libs for NextCloud Mail) detects them automatically and shows them without any fuss.
   * `EMail.untag(keyword:str)` : allows to remove any tag from your emails.
   * `EMail.mark_as_important(mode:str)` : add or remove the `\Flagged` standard flag which is interpreted by most clients as an "important" label. The `mode` needs be set to `"add"` or `"remove"`. It is an alias of `EMail.tag("\\Flagged")` and `EMail.untag("\\Flagged")`.
   * `EMail.mark_as_read(mode:str)` : add or remove the `\Seen` standard flag which is interpreted by clients as "read". The `mode` is set as the previous. It is also an alias of `EMail.tag` and `EMail.untag`.
   * `EMail.mark_as_answered(mode:str)` : add or remove the `\Answered` standard flag. The `mode` is set as the previous. It is again an alias of `EMail.tag` and `EMail.untag`.
-* Moving : `EMail.move(folder:str)` : move the email to the specified folder, like `INBOX`. If the folder does not exist, it will be automatically created. Note that folder names are case-sensitive. To see what folders are available in your mail account, look at the first lines of the `sync.log` in your email subfolder : they will be listed.
-* Deleting : `EMail.delete()` : entirely removes an email from your mailbox. This is without recuperation and will not use the trash bin. If you want to use the trash been, you need to move the email to trash, for example with `EMail.move("INBOX.trash")`.
-* Mark as spam : `EMail.spam(spam_folder="INBOX.spam")` : add the `Junk` flag to the email (like Thunderbird) and move the email to the spam folder. Check that it's the right folder for your mail server.
+* **Moving** : `EMail.move(folder:str)` : move the email to the specified folder, like `INBOX`. If the folder does not exist, it will be automatically created. Folders can be hierarchical, for example `INBOX.Money.Taxes`, in which case the parent folders will be created too if needed. Note that folder names are case-sensitive. To see what folders are available in your mail account, look at the first lines of the `sync.log` in your email subfolder : they will be listed.
+* **Deleting** : `EMail.delete()` : entirely removes an email from your mailbox. This is without recuperation and will not use the trash bin. If you want to use the trash been, you need to move the email to trash, for example with `EMail.move("Email.server.trash)`.
+* **Mark as spam** : `EMail.spam(spam_folder="INBOX.spam")` : add the `Junk` flag to the email (like Thunderbird) and move the email to the spam folder. Check that it's the right folder for your mail server.
+
+### Email threads
+
+* `Email.query_replied_email()` finds the email to which the current email replies (referenced by `Message-ID` in the `In-Reply-To` header), if any, by looking for its `Message-ID` header in all folders in the IMAP server. It returns another `Email` object that can be manipulated the same way as the current one (read, parsed, moved, tagged, etc.), or `None` if nothing was found.
+* `Email.query_referenced_emails()` finds all the emails from the thread in which the current email belongs (referenced by `Message-ID` in the `References` header), by looking for their `Message-ID` header in all folders in the IMAP server. This can take some time since all queries go through the network. It returns a list of `Email` objects or an empty list if nothing was found.
