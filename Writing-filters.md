@@ -2,7 +2,7 @@
 
 ### Structure
 
-A basic email filter can be found in `examples/common/03-imap-invoices.py`. Here is the structure :
+Filters named like `xx-imap-name.py` are triggered by incoming email fetched from IMAP. A basic email filter can be found in `examples/common/03-imap-invoices.py`. Here is the structure :
 
 ```python
 protocols = globals()
@@ -26,7 +26,7 @@ protocols = globals()
 imap = protocols["imap"]
 ```
 
-is mandatory to get the mail server from the main script `main.py`. The mail server contains a live SSL connection to the IMAP server which fetches the login credentials from the `settings.ini` files. You can copy-paste these as-is in all filters. Every server protocol implemented will be available from the `protocols` dictionary.
+is mandatory to get the mail server from the main script `main.py`. The mail server contains a live SSL connection to the IMAP server which fetches the login credentials from the `settings.ini` files. You can copy-paste these as-is in all filters. Every server protocol implemented will be available from the `protocols` dictionary. Note that getting the servers trough `globals` is necessary only from outside the `action()` and `filter()` functions, to be able to call `imap.get_objects()` and `imap.run_filters()`. From within the functions, they are referenced from `email.server` and can be accessed locally.
 
 ```python
 def filter(email) -> bool:
@@ -95,6 +95,7 @@ The `/src/mailserver.py` script decodes and parses emails content, and provides 
     * Custom fields: user agents are allowed to define their own custom fields, starting with `X`:
       * `EMail["X-Mailer"]`: user agent sending the email,
       * `EMail["X-Spam-Status"]`, `EMail["X-Spam-Score"]`, `EMail["X-Spam-Bar"]`, `EMail["X-Ham-Report"]`, `EMail["X-Spam-Flag"]`: SpamAssassin headers giving clues on whether the message is spam or not.
+    * Any header entry found in email will create a field here, accessible through the header name as a key in the dictionnary. The above fields are given as examples to get started, more can be found in the [RFC822](https://www.w3.org/Protocols/rfc822/3_Lexical.html#z1).
   * `EMail.flags` is a flat string of characters containing all the IMAP flags, standard and user-defined, like `\Seen` if the message has been read or `Junk` if Thunderbird detected it as spam, or any custom flag you set. User-defined flags are treated as labels or tags by most email clients.
   * `EMail.ips` is a list of all the IP of the servers through which your email transited before getting into your mailbox. It is parsed from the `Received` headers, which contains the whole server route taken by the email.
   * `EMail.urls` is a list of tuples containing all URLs in the email body, both from the plain text and HTML versions. The tuples split URLs as `(domain, page)` like :
@@ -147,3 +148,53 @@ The `EMail` class references the `MailServer` instance containing the active IMA
 
 * `Email.query_replied_email()` finds the email to which the current email replies (referenced by `Message-ID` in the `In-Reply-To` header), if any, by looking for its `Message-ID` header in all folders in the IMAP server. It returns another `Email` object that can be manipulated the same way as the current one (read, parsed, moved, tagged, etc.), or `None` if nothing was found.
 * `Email.query_referenced_emails()` finds all the emails from the thread in which the current email belongs (referenced by `Message-ID` in the `References` header), by looking for their `Message-ID` header in all folders in the IMAP server. This can take some time since all queries go through the network. It returns a list of `Email` objects or an empty list if nothing was found.
+
+### Sending emails
+
+If you set an SMTP server in your `settings.ini` file, you can use it to conditionnaly send emails as a response to events triggered by incoming emails. Set your SMTP credentials like such:
+
+```ini
+[smtp]
+server = server.com
+user = me@server.com
+password = xxxx
+```
+
+You will need to update the servers at the beginning of the filter:
+
+```python
+protocols = globals()
+imap = protocols["imap"]
+smtp = protocols["smtp"]
+```
+
+Then, from within the filter `action()` method, you can send an email if the filtering condition is met:
+
+```python
+def action(email):
+  global smtp # needed because smtp is declared outside the scope of the function
+
+  # ensure we have a valid SMTP connection
+  if smtp and smtp.connection_inited:
+
+    # Init the outgoing email subject from the incoming email subject
+    subject = "Re: " + email["Subject"]
+
+    # Dummy body content for a confirmation of receipt
+    body = "[This is an automated answer from the mail server.]\r\n\r\n"
+    body += "Your message was delivered on %s\r\n" % email["Delivery-date"]
+    body += "Thanks !"
+
+    # Init the email object, fetching receipient into current email
+    smtp.write_message(subject, email["From"], body, reply_to=email)
+
+    # Send email by SMTP and copy it to the IMAP "Sent" folder for archiving
+    smtp.send_message(copy_to_sent=True)
+```
+
+The `smtp` server class `Server` inherits from the class `smtplib.SMTP_SSL` from the built-in Python package [`smtplib`](https://docs.python.org/3/library/smtplib.html). It has the following addition methods:
+
+* `Server.write_message(subject: str, to: str, content: str, reply_to=None)`: create an `message.EmailMessage` object from the built-in Python package `email` and store it into the `Server.msg` property. Subject, receipient and content are automatically set, and more headers can be added directly through the package `email.message` using the property `Server.msg`. If the written message replies to another message, the message replied to can be passed as a `message.EmailMessage` object to the optional argument `reply_to`. The relevant headers (`In-Reply-To` and `References`) will be automatically extracted from the message being replied to for correct support of email threading in clients.
+* `Server.send_message(copy_to_sent : bool = False)`: send the message through SMTP. If a valid IMAP connection is open and `copy_to_sent` is set `True`, the email will also be copied in the default `Sent` folder of the IMAP server.
+
+You will find a basic "leave of absence" autoresponder in `examples/common/30-imap-autoresponder-absence.py`.
