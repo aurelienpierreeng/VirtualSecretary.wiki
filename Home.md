@@ -93,9 +93,9 @@ So we need software to sort the mail, remove the junk and give you hint about th
 
 CPU use and program runtimes are important if you are going to process large amounts of emails or need to use a server sparingly. Tested on Intel Xeon E3-1505M @ 3 GHz × 8 on battery with balanced performance P-State:
 
-* Getting the last 50 emails takes between 32 and 72 s *(depending on network and IMAP server availability)*,
-* Parsing 50 emails takes in average 1.25 s *(this may increase for emails with large attachments)*,
-* Filtering 50 emails takes between 0.1 and 1.1 s depending what you are doing *(sending emails trough SMTP may slow-down filters execution considerably)*.
+* Getting the last 50 emails takes between 32 and 72 s *,
+* Parsing 50 emails takes in average 1.25 s,
+* Filtering 50 emails takes between 0.1 and 1.1 s depending what you are doing.
 
 On the same laptop, plugged in AC, with balanced performance P-State:
 
@@ -104,6 +104,12 @@ On the same laptop, plugged in AC, with balanced performance P-State:
 * Filtering 500 emails takes between 0.2 and 3.5 s.
 
 Runtimes are given in the standard output in terminal.
+
+Please note that:
+
+1. The time needed to fetch emails depends first and foremost on your network and server,
+2. The time needed to parse emails will increase if there are attachments,
+3. The time spent filtering takes into account only the filter check (aka deciding whether or not each email needs to be acted-on), not the actual action. Actions that need to reach a server through a network (move email to IMAP folder, auto-reply through SMTP, ping some server through HTTP) depend first and foremost on your network and server.
 
 ## Backstory
 
