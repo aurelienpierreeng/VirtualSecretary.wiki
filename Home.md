@@ -97,6 +97,12 @@ CPU use and program runtimes are important if you are going to process large amo
 * Parsing 50 emails takes in average 1.25 s *(this may increase for emails with large attachments)*,
 * Filtering 50 emails takes between 0.1 and 1.1 s depending what you are doing *(sending emails trough SMTP may slow-down filters execution considerably)*.
 
+On the same laptop, plugged in AC, with balanced performance P-State:
+
+* Getting the last 500 emails takes between 52 and 101 s,
+* Parsing 500 emails takes between 6 and 8 s,
+* Filtering 500 emails takes between 0.2 and 3.5 s.
+
 Runtimes are given in the standard output in terminal.
 
 ## Backstory
