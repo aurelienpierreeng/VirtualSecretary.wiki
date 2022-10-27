@@ -110,7 +110,7 @@ Please note that:
 1. The time needed to fetch emails depends first and foremost on your network and server,
 2. The time needed to parse emails will increase if there are attachments,
 3. The time spent filtering takes into account only the filter check (aka deciding whether or not each email needs to be acted-on), not the actual action. Actions that need to reach a server through a network (move email to IMAP folder, auto-reply through SMTP, ping some server through HTTP) depend first and foremost on your network and server.
-4. Some data, like URLs and IPs in email body, are lazily parsed, which means that patterns are searched in body only if and when the properties are accessed. This will go in the filtering time.
+4. Some data, like the email body, URLs and IPs found in email body, etc. are lazily parsed, which means that patterns are searched in body only if and when the properties are accessed. This will go in the filtering time. Only IMAP headers are parsed all the time.
 
 ## Backstory
 
