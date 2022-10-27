@@ -87,6 +87,17 @@ So we need software to sort the mail, remove the junk and give you hint about th
 4. **Your configuration is a folder with meaningful text files in it.** We already have a GUI for that : your file browser.
 5. **You can do a lot with few lines of code**. Connections, decoding and parsing are done backstage, just write content filters.
 6. **It's still Python inside**. Train AIs, call Rest APIs, parse HTML, match regex, plot graphs, do stats, etc. with just a few imports and the 2nd most used language in the world.
+7. **There is no GUI**. Yes, it's actually better for an application designed for flexibility: replace a bloated window trying to account for every marginal sub-use by just a couple of lines of code that you can <kbd>Ctrl+F</kbd> and RTFM.
+
+## Performance
+
+CPU use and program runtimes are important if you are going to process large amounts of emails or need to use a server sparingly. Tested on Intel Xeon E3-1505M @ 3 GHz × 8 on battery with balanced performance P-State:
+
+* Getting the last 50 emails takes between 32 and 72 s *(depending on network and IMAP server availability)*,
+* Parsing 50 emails takes in average 1.25 s *(this may increase for emails with large attachments)*,
+* Filtering 50 emails takes between 0.1 and 1.1 s depending what you are doing *(sending emails trough SMTP may slow-down filters execution considerably)*.
+
+Runtimes are given in the standard output in terminal.
 
 ## Backstory
 
