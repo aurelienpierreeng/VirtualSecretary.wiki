@@ -38,6 +38,7 @@ But those actions can all result from the 3 different types of emails, like auto
 Now, the overwhelming of modern life is we have limited time to process all these emails, which get received as a mixed pack, and we don't have secretaries anymore to handle them. So the whole idea is to use data contained within the emails but also from other sources to guess if each email require action, when, and deliver that to the user as a pre-digested queue.
 
 ```mermaid
+%%{ init: { 'flowchart': { 'curve': 'stepAfter' } } }%%
 graph TD;
     message[/Email/] --> is_spam{is spam ?};
     is_spam -- yes --> id5[Move to 'Junk']
@@ -49,23 +50,31 @@ graph TD;
 
     normal --> is_mailinglist{is from a mailing-list ?};
     is_mailinglist -- yes --> newsletter[Archive in 'Newsletters'];
-    is_mailinglist -- no --> personal[/Personal email/];
+    is_mailinglist -- no ---> personal[/Personal email/];
 
     personal --> is_important{is important ?};
     is_important -- yes --> id6(Tag 'Important');
 
     personal --> is_human{is from a person ?};
-    is_human -- yes --> id2[Archive in contacts folder];
+    is_human -- yes --> is_direct{is direct email ?};
+    is_direct -- yes --> id2[Archive in contacts folder];
+    is_direct -- no --> social[/Social media DM notification/]
+    social --> pecial2[[Special processing]]
+    is_human -- no --> and((+))
     id2 --> needs_answer{needs answer ?};
 
     needs_answer -- yes --> id1(Tag 'Answer needed');
       
     personal --> needs_action{needs action ?};
-    needs_action -- no --> notification[Archive in 'Notifications'];
+    needs_action -- no --> and;
+    and --> notification[Archive in 'Notifications'];
 
     needs_action -- yes --> id7(Tag 'Action requested');
     id7 --> is_urgent{is urgent ?};
 
     is_urgent -- yes --> id3(Tag 'Urgent');
-
 ```
+
+Our goal will be to achieve all operations in square boxes automatically, and as many operations in rounded boxes as possible, using filters.
+
+Special processing will be needed at 2 places. At the beginning, they will take case of particular emails that need special attention, like anything related to bank security, taxes and revenues agencies, social and health insurances, etc. Those emails are both very important and quite easy to filter, for example, in France, any email sent by an address ending in `impots.gouv.fr` or `finances.gouv.fr` is linked to taxes. Taking care of these emails with simple filters at the beginning of the process will remove the probability of false negative and prevent losses of information that we can't afford on such topics.
