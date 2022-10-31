@@ -31,3 +31,7 @@ Note that:
 2. Call `python src/facebook-login.py`. This will prompt a GUI window allowing you to connect to your FB account to grant access to your app. 
 3. If anything goes well, the window will close after login and create a config file named `instagram.ini` where the security token is stored along with other credentials. You need to copy-paste the whole content of this file at the end of your usual `settings.ini` file, in the relevant email directory. If your *Virtual Secretary* instance runs on a remote server, you can generate the token locally on your desktop and copy-paste the IG credentials on your server. 
 4. This token is valid only for a period of time, you may need to renew it in the future following the same procedure.
+
+# Use
+
+TODO.
