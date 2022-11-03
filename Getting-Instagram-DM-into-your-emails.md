@@ -11,7 +11,7 @@ This uses the [Facebook Graph API for Instagram](https://developers.facebook.com
 3. You have a Facebook account that has admin rights on that page,
 4. Your Facebook business page is [linked](https://help.instagram.com/570895513091465) to your Instagram Businesse/Creator account,
 5. You need to [create an app](https://developers.facebook.com/apps/create/) for your business in order to allow the members of your organization to use it (it will not be published for general use):
-    1. Under "type", choose "Enterprise" (as of 2022, API v15) or any account type allowing access to Graph API for Instagram and Messenger,
+    1. Under "type", choose ["Business"](https://developers.facebook.com/docs/development/create-an-app/app-dashboard/app-types) (as of 2022, API v15) or any account type allowing access to Graph API for Instagram and Messenger,
     2. Choose the Business account linked to your Facebook page,
     3. Add the following products to your app:
         1. Instagram Graph API,
