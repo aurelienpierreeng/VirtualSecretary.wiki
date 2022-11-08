@@ -37,7 +37,13 @@ def action(email):
   email.move("INBOX.Money.Invoices")
 ```
 
-are the filtering template functions. As input argument, they take an `email` instance of the `EMail` instance as defined in `/src/protocols/imap_object.py`. The `filter` function performs the test over the email content and outputs a boolean, `True` if the conditions are met, `False` otherwise. If `True`, the `action` function is executed on the email, otherwise nothing happens. Here, the filter checks if the subject of the email contains any word in the `query` list and the action taken is to move the email to the `Money/Invoices` IMAP folder.
+are the filtering template functions. As input argument, they take an `email` instance of the `EMail` instance as defined in `/src/protocols/imap_object.py`. The `filter` function performs the test over the email content and outputs a boolean, `True` if the conditions are met, `False` otherwise. If `True`, the `action` function is executed on the email, otherwise nothing happens. Here, the filter checks if the subject of the email contains any word in the `query` list and the action taken is to move the email to the `Money/Invoices` IMAP folder. 
+
+---
+
+Note : IMAP subfolders can be separated either with `/`, as in `INBOX/Money/Invoices` (format used by Gmail and Hotmail) or with `.`, as in `INBOX.Money.Invoices` (format used by most open-source servers). You may use one or the other when writing filters, the one you prefer, the program will detect automatically which one your mail server uses and will re-encode subfolders properly. Spaces and accentuated characters are also supported in IMAP folders.
+
+---
 
 ```python
 imap.get_objects("INBOX")
