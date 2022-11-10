@@ -54,6 +54,13 @@ That should leave you with something like :
     * `03-imap-colleagues.py`
     * `04-imap-clients.py`
 
+## Connectors
+
+### Emails
+
+#### Gmail
+
+For Gmail, you need to enable the [IMAP transfer](https://support.google.com/mail/answer/7126229) and use an [app-specific password](https://support.google.com/accounts/answer/185833).
 
 ## Testing and debugging filters
 
