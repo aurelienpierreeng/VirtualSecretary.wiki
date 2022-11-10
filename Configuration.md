@@ -70,7 +70,7 @@ As of 2022, Outlook users are the free accounts and Office365 are the paying acc
 
 However, Outlook (free) SMTP does **not** support TLS but only STARTTLS. This is not supported in *Virtual Secretary* because it's not secure enough. You can use a different SMTP provider though, like Gmail or anything self-hosted.
 
-Office365 SMTP supports TLS on port 487 (non-standard), so you need to add `port = 587` in the `[smtp]` section of your `settings.ini` configuration file.
+Office365 SMTP supports TLS on port 587 (non-standard), so you need to add `port = 587` in the `[smtp]` section of your `settings.ini` configuration file.
 
 ## Testing and debugging filters
 
