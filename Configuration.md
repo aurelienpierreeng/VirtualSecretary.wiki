@@ -62,6 +62,16 @@ That should leave you with something like :
 
 For Gmail, you need to enable the [IMAP transfer](https://support.google.com/mail/answer/7126229) and use an [app-specific password](https://support.google.com/accounts/answer/185833).
 
+Gmail IMAP uses TLS on the default port (993) and Gmail SMTP uses TLS on the default port too (465), so you only need to configure user/password/server.
+
+#### Outlook and Office365
+
+As of 2022, Outlook users are the free accounts and Office365 are the paying accounts. Both support IMAP over TLS with the default port (993), so it's easy. 
+
+However, Outlook (free) SMTP does **not** support TLS but only STARTTLS. This is not supported in *Virtual Secretary* because it's not secure enough. You can use a different SMTP provider though, like Gmail or anything self-hosted.
+
+Office365 SMTP supports TLS on port 487 (non-standard), so you need to add `port = 587` in the `[smtp]` section of your `settings.ini` configuration file.
+
 ## Testing and debugging filters
 
 When your filters and configuration files are written, you can start the main script with the path to the config file as an argument:
