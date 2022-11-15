@@ -28,9 +28,28 @@ Note that:
 # Set-up
 
 1. Install the Python package `PySide6`: `pip install PySide6` (it provides the Qt binders for the GUI window)
-2. Call `python src/facebook-login.py`. This will prompt an user-friendly config assistant allowing you to connect to your FB account to grant access to your app. 
-3. If anything goes well, a new config file called `instagram.ini` will be created in the same folder as your `src/facebook-login.py`. This config file will contain the security token along with your Facebook page (business) ID and Instagram account ID. You need to copy-paste the whole content of this file at the end of your usual `settings.ini` file, in the relevant email directory. If your *Virtual Secretary* instance runs on a remote server, you can generate the token locally on your desktop and copy-paste the IG credentials on your server. 
-4. This token is valid only for 4 months (typically), so you will need to renew it in the future following the same procedure.
+2. Call `python src/facebook-login.py`. This will prompt an user-friendly config assistant allowing you to connect to your FB account to grant access to your app and setup permissions. You need to grant all requested permissions on your pages for your app. This practically means getting an authentification token, along with the ID of your FB page and IG account. 
+3. If everything goes well, a new config file called `instagram.ini` will be created in the same folder as your `src/facebook-login.py`, with everything we need, looking like :
+
+```ini
+[instagram]
+access_token = XXXXXXX
+data_access_expiration_time = 1675362365
+expires_in = 0
+state = EWZw0pzq8bLmC6PqQ4B20L66MHH7vg
+expires_at = 1667586366.0085597
+client_id = XXXXXX
+business_id = XXXXXXX
+instagram_business_account = XXXXXX
+```
+
+4. Copy and paste the content of the `instagram.ini` file above in the `settings.ini` file of the relevant email directory. If your *Virtual Secretary* instance runs on a remote server, you can generate the token locally on your desktop and copy-paste the IG credentials on your server. 
+5. This token is valid only for 4 months (typically), so you will need to renew it in the future following the same procedure.
+
+Notes:
+
+* The config assistant aims at providing a basic yet user-friendly way of retrieving the IDs of accounts. It does not check all possible corner cases, does not protect users from themselves and works only if all the requirements above have been met. If it doesn't work, you have messed up somewhere and need to check that your FB account has the proper management permissions over the FB business page, the FB business page is properly linked to an IG business account, etc.
+* The access token fetched by the assistant is like a password, you need to store it securely, not post it in forums, questions or post screenshots containing it.
 
 # Use
 
