@@ -28,9 +28,9 @@ Note that:
 # Set-up
 
 1. Install the Python package `PySide6`: `pip install PySide6` (it provides the Qt binders for the GUI window)
-2. Call `python src/facebook-login.py`. This will prompt a GUI window allowing you to connect to your FB account to grant access to your app. 
-3. If anything goes well, the window will close after login and create a config file named `instagram.ini` where the security token is stored along with other credentials. You need to copy-paste the whole content of this file at the end of your usual `settings.ini` file, in the relevant email directory. If your *Virtual Secretary* instance runs on a remote server, you can generate the token locally on your desktop and copy-paste the IG credentials on your server. 
-4. This token is valid only for a period of time, you may need to renew it in the future following the same procedure.
+2. Call `python src/facebook-login.py`. This will prompt an user-friendly config assistant allowing you to connect to your FB account to grant access to your app. 
+3. If anything goes well, a new config file called `instagram.ini` will be created in the same folder as your `src/facebook-login.py`. This config file will contain the security token along with your Facebook page (business) ID and Instagram account ID. You need to copy-paste the whole content of this file at the end of your usual `settings.ini` file, in the relevant email directory. If your *Virtual Secretary* instance runs on a remote server, you can generate the token locally on your desktop and copy-paste the IG credentials on your server. 
+4. This token is valid only for 4 months (typically), so you will need to renew it in the future following the same procedure.
 
 # Use
 
