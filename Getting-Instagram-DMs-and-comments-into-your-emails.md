@@ -1,6 +1,6 @@
-Instagram is a major pain in the ass since it went from a casual Instamatix-like microblogging app to a business-oriented influencer/influencee advertising platform that still wants to rely 100% on the mobile app paradigm. While this makes it practically a must-have for most businesses and brands, managing customers through IG direct messages diverts your work into one more channel, which is, by design, not integrated into the rest of your tools, such that you spend maximum time on IG platform. No way.
+Instagram has grown into a major pain in the ass since it went from a casual Instamatix-like microblogging app to a de-facto business-oriented influencer/influencee advertising platform that still wants to rely 100% on the mobile app paradigm. While this makes it practically a must-have for businesses and brands online presence, managing customers through IG direct messages diverts your work into one more channel, which is, by design, not integrated into the rest of your tools. Mix that with Twitter and YouTube and you have all you need to spend the day answering messages without getting anything done.
 
-While Instagram allows you to get emails notifications for new comments, you can't get direct messages (DM) as well (which makes zero sense from an usability perspective, but is another proof that IG doesn't aim at serving you). I will present here a *Virtual Secretary* workflow to duplicate comments and DM from Instagram into your IMAP mailbox.
+While Instagram allows you to get emails notifications for new comments, you can't get direct messages (DM) as well (which makes zero sense from an usability perspective). I will present here a *Virtual Secretary* workflow to duplicate comments and DM from Instagram into your IMAP mailbox.
 
 # Requirements
 
