@@ -24,7 +24,10 @@ Note that:
 
 # Set-up
 
-1. Install the Python package `PySide6`: `pip install PySide6` (it provides the Qt binders for the GUI window)
+1. Install the Python dependencies for the config assistant): 
+```python
+pip install PySide6 oauthlib requests_oauthlib
+```
 2. Call `python src/facebook-login.py`. This will prompt an user-friendly config assistant allowing you to connect to your FB account to grant access to your app and setup permissions. You need to grant all requested permissions on your pages for your app. This practically means getting an authentification token, along with the ID of your FB page and IG account. 
 3. If everything goes well, a new config file called `instagram.ini` will be created in the same folder as your `src/facebook-login.py`, with everything we need, looking like :
 
@@ -46,6 +49,7 @@ instagram_business_account = XXXXXX
 Notes:
 
 * The config assistant aims at providing a basic yet user-friendly way of retrieving the IDs of accounts. It does not check all possible corner cases, does not protect users from themselves and works only if all the requirements above have been met. If it doesn't work, you have messed up somewhere and need to check that your FB account has the proper management permissions over the FB business page, the FB business page is properly linked to an IG business account, etc.
+* The config assistant runs locally on your device, fetching authentification token for your app with your account. Everything happens between you and Facebook, no third-party service provider or server is involved.
 * The access token fetched by the assistant is like a password, you need to store it securely, not post it in forums, questions or post screenshots containing it.
 * If there is already an `instagram.ini` file along the script `/src/facebook-login.php` and the authentification token is still valid, the config assistant uses it by default. If you need to configure another account, you will need to rename, move or delete this file.
 
