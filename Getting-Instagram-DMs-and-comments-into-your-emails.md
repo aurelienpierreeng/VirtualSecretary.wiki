@@ -14,6 +14,7 @@ This uses the [Facebook Graph API for Instagram](https://developers.facebook.com
     1. Under "type", choose ["Business"](https://developers.facebook.com/docs/development/create-an-app/app-dashboard/app-types) (as of 2022, API v15). In any case, you need the account type allowing access to Graph API for Instagram and Messenger,
     2. Choose the Business account linked to your Facebook page,
     3. Write down the app ID, which will be used in the next step inside the config assistant.
+6. You need to enable the [message control by connected apps](https://developers.facebook.com/docs/messenger-platform/instagram/get-started#connected-tools-toggle) in the Instagramm app, under Settings -> Privacy -> Messages.
 
 Note that:
 
