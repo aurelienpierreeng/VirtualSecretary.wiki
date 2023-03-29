@@ -76,3 +76,7 @@ Discarding emails based on their authenticity score has proven to catch roughlà
 The drawback is authenticity needs to ping several DNS for each email (to get SPF rules, MX entries, DKIM key, etc.), which needs an internet connection, needs some time, and will take forever if some DNS stutter.
 
 Running authenticity checks should be done __before__ checking if the sender belongs to your contacts book to ensure the email actually comes from your contact.
+
+## Sidenotes to website owners
+
+Always use SMTP to send notifications, password resets emails/double factor login, mailing campaigns and such from your website. PHP has a quick and dirty `mail()` function that doesn't need any credential to work, but it will not be able to sign emails with DKIM. Having proper DKIM and SPF entries, maybe along with aggressive DMARC settings, will prevent many legit emails from falling into spamboxes.
